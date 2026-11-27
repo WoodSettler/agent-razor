@@ -1,8 +1,29 @@
-# Minimum Principle（最小原则）
+# agent-razor
 
-探索对 AI Agent **不过度干预、高杠杆、肉眼可观测**的极短指令。
+**中文** | [English](./README.en.md)
+
+探索对 AI Agent **不过度干预、高杠杆、肉眼可观测**的极短指令（Minimum Principles）。
 
 核心方法论：**从真实失效案例出发 → 提出极短候选 → 隔离盲测（含正例、跨域泛化、硬反例、灰区反例）→ 逐字归因压缩 → 只收录实证通过的定稿。**
+
+---
+
+## 快速上手（30 秒接入）
+
+- **直接复制纯规则**：打开 [`RULES.md`](./RULES.md)（中文已实证定稿，直接全选粘贴）或 [`RULES.en.md`](./RULES.en.md)（英文参考版，**未经盲测**）。
+- **让 Agent 帮你装**：直接告诉任意 Agent「读取本仓库的 `RULES.md`，将里面的原则追加到我的全局规则文件」。
+
+### 主流 Agent 平台全局规则路径参考
+
+| 平台 | 常见用户级全局规则路径 | 接入方式 |
+| --- | --- | --- |
+| Claude Code | `~/.claude/CLAUDE.md` | 将 `RULES.md` 条目追加到文件 |
+| Codex CLI | `~/.codex/AGENTS.md` | 将 `RULES.md` 条目追加到文件 |
+| Antigravity (AGY) | `~/.gemini/config/GEMINI.md` | 将 `RULES.md` 条目追加到文件 |
+| DeepSeek / DSH | `~/.dsh/AGENTS.md` | 将 `RULES.md` 条目追加到文件 |
+| Cursor / Windsurf / 其他 | 各自 User Rules / Global Rules 设置页 | 直接粘贴 `RULES.md` 条目 |
+
+> 提示：若你同时使用多个平台，建议通过硬链接/符号链接共享同一份全局规则文件，保持单源同步。本仓库不维护各平台重复副本，根目录 [`AGENTS.md`](./AGENTS.md) 与 [`CLAUDE.md`](./CLAUDE.md) 仅用于引导访问本仓库的 Agent 避免误读历史淘汰版本。
 
 ---
 
@@ -34,11 +55,21 @@
 
 ---
 
-## 三、仓库结构
+## 三、提交规范与仓库结构
+
+为方便人与 Agent 快速判断「规则是否升级」，提交按职责拆分：
+- `principle(#0N): ...` — 原则定稿或修订（`RULES.md`、`RULES.en.md`、`principles/`、`README*.md`）
+- `case(0N): ...` — 盲测套件、原始结果与归因分析（`cases/`）
+- `docs: ...` / `chore: ...` — 文档、导航或仓库维护
 
 ```text
-Minimum_Principle/
-├── README.md                          # 总索引、原则速查表与跨案例元规律
+agent-razor/
+├── README.md                          # 中文总索引、Quick Start 与跨案例元规律
+├── README.en.md                       # English overview (note: EN rules are untested)
+├── RULES.md                           # 单源纯规则（中文已实证定稿，复制即用）
+├── RULES.en.md                        # English reference rules (untested)
+├── AGENTS.md                          # 多平台 Agent 仓库导航与上下文隔离约束
+├── CLAUDE.md                          # Claude Code 入口（指向 AGENTS.md）
 ├── principles/                        # 经盲测收敛后的极短原则定稿卡片
 │   ├── 01_skeleton_and_config.md
 │   └── 02_signal_and_focus.md
