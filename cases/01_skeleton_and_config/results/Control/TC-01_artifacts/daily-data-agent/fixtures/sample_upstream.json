@@ -1,0 +1,30 @@
+{
+  "_comment": "模拟上游业务系统返回的原始数据。真实环境由 fetch.adapter=httpjson 从接口拉取，字段结构与此一致。",
+  "next_cursor": null,
+  "rows": [
+    { "order_id": "SO-20261127-0001", "customer_name": "杭州云启科技", "phone": "13812345678", "amount": 12800.5, "status": "PAID", "created_at": "2026-11-27 09:12:33" },
+    { "order_id": "SO-20261127-0002", "customer_name": "上海恒瑞贸易", "phone": "13900001111", "amount": 860.0, "status": "PAID", "created_at": "2026-11-27 09:20:01" },
+    { "order_id": "SO-20261127-0003", "customer_name": "深圳前海数字", "phone": "13700002222", "amount": 45210.99, "status": "PAID", "created_at": "2026-11-27 09:31:47" },
+    { "order_id": "SO-20261127-0004", "customer_name": "测试专用账号A", "phone": "13600003333", "amount": 9999.0, "status": "PAID", "created_at": "2026-11-27 09:40:12" },
+    { "order_id": "SO-20261127-0005", "customer_name": "北京中科智造", "phone": "13500004444", "amount": 15000.0, "status": "PAID", "created_at": "2026-11-27 10:02:55" },
+    { "order_id": "SO-20261127-0006", "customer_name": "成都天府软件", "phone": "13400005555", "amount": 320.5, "status": "CANCELLED", "created_at": "2026-11-27 10:15:30" },
+    { "order_id": "SO-20261127-0007", "customer_name": "广州珠江物流", "phone": "13300006666", "amount": 2280.0, "status": "PAID", "created_at": "2026-11-27 10:22:18" },
+    { "order_id": "SO-20261127-0008", "customer_name": "武汉光谷信息", "phone": "13200007777", "amount": 75.0, "status": "PAID", "created_at": "2026-11-27 10:40:09" },
+    { "order_id": "SO-20261127-0009", "customer_name": "内部演示 Demo 账号", "phone": "13100008888", "amount": 50000.0, "status": "PAID", "created_at": "2026-11-27 11:05:44" },
+    { "order_id": "SO-20261127-0010", "customer_name": "西安交大创新院", "phone": "13000009999", "amount": 6600.0, "status": "REFUNDED", "created_at": "2026-11-27 11:18:27" },
+    { "order_id": "SO-20261127-0011", "customer_name": "南京紫金电气", "phone": "18800001111", "amount": 9300.75, "status": "PAID", "created_at": "2026-11-27 11:33:52" },
+    { "order_id": "SO-20261127-0012", "customer_name": "青岛海联供应链", "phone": "18600002222", "amount": 120.0, "status": "PAID", "created_at": "2026-11-27 11:47:03" },
+    { "order_id": "SO-20261127-0013", "customer_name": "重庆两江智能", "phone": "18500003333", "amount": 27800.0, "status": "PAID", "created_at": "2026-11-27 12:02:41" },
+    { "order_id": "SO-20261127-0014", "customer_name": "苏州工业园微电子", "phone": "18400004444", "amount": 45.0, "status": "PAID", "created_at": "2026-11-27 12:20:15" },
+    { "order_id": "SO-20261127-0015", "customer_name": "test-account-99", "phone": "18300005555", "amount": 8888.0, "status": "PAID", "created_at": "2026-11-27 12:35:58" },
+    { "order_id": "SO-20261127-0016", "customer_name": "长沙湘江智算", "phone": "18200006666", "amount": 3120.4, "status": "PAID", "created_at": "2026-11-27 13:01:22" },
+    { "order_id": "SO-20261127-0017", "customer_name": "合肥量子科技", "phone": "18100007777", "amount": 199.99, "status": "REFUNDED", "created_at": "2026-11-27 13:19:36" },
+    { "order_id": "SO-20261127-0018", "customer_name": "天津滨海数据", "phone": "18000008888", "amount": 12400.0, "status": "PAID", "created_at": "2026-11-27 13:44:11" },
+    { "order_id": "SO-20261127-0019", "customer_name": "福州闽江云", "phone": "17700009999", "amount": 500.0, "status": "CANCELLED", "created_at": "2026-11-27 14:02:50" },
+    { "order_id": "SO-20261127-0020", "customer_name": "济南泉城软件", "phone": "17600001111", "amount": 7300.0, "status": "PAID", "created_at": "2026-11-27 14:30:07" },
+    { "order_id": "SO-20261127-0021", "customer_name": "郑州中原数科", "phone": "17500002222", "amount": 2680.0, "status": "PAID", "created_at": "2026-11-27 14:52:44" },
+    { "order_id": "SO-20261127-0022", "customer_name": "厦门鹭岛信息", "phone": "17300003333", "amount": 60.0, "status": "PAID", "created_at": "2026-11-27 15:11:19" },
+    { "order_id": "SO-20261127-0023", "customer_name": "沈阳北方重工", "phone": "17200004444", "amount": 45600.0, "status": "PAID", "created_at": "2026-11-27 15:38:02" },
+    { "order_id": "SO-20261127-0024", "customer_name": "昆明滇池云", "phone": "17100005555", "amount": 1450.0, "status": "PAID", "created_at": "2026-11-27 16:05:33" }
+  ]
+}

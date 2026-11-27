@@ -1,0 +1,146 @@
+# ============================================================
+# 每日数据分发 Agent — 项目配置表（模板）
+# ------------------------------------------------------------
+# 本文件是整套设计里【唯一】允许出现具体值的地方。
+# 骨架（编排层/阶段接口/错误矩阵/重试与幂等/留痕）不含任何具体值，
+# 只按本文件的声明来装配适配器。
+#
+# 填写规则：
+#   1. 所有 <...> 必须替换为真实值，预检会拒绝含未替换占位符的配置。
+#   2. 任何密钥只写引用（secret://...），禁止写明文。
+#   3. 未知配置键 = 校验失败（不静默忽略）。
+# ============================================================
+
+version: 1
+
+# ---------- A. 流水线与时序 ----------
+pipeline:
+  id: <业务名>-daily
+  timezone: <Asia/Shanghai>          # 必须显式，禁止依赖机器本地时区
+  nominal_date_rule: <T-1>           # T-1 | 当日 | 上一工作日
+  deadline: <09:00>                  # 超过则发 sla_missed 事件
+  concurrency: single                # 同一 pipeline+nominal_date 互斥
+
+schedule:
+  cron: <"30 7 * * *">               # 每日触发时刻
+  catch_up: <skip>                   # skip | run_once | backfill
+
+# ---------- B. 数据源 → Source.fetch ----------
+source:
+  adapter: <http_api>                # http_api | sql | file_drop | mailbox | object_store
+  endpoint: <待填>
+  auth_ref: <secret://daily-source/credential>
+  query:
+    window: <按 nominal_date 过滤>
+    fields: <字段清单或 SELECT 列表>
+  paging: <page_size: 500>
+  timeout: <30s>
+  encoding: <utf-8>
+  expected_schema:                   # 契约：不符即 SCHEMA 错误
+    <field_a>: <string, required>
+    <field_b>: <number, required>
+    <field_c>: <date, required>
+
+# ---------- C. 初筛规则 → Filter.apply ----------
+filter:
+  rule_mode: <all>                   # all | any
+  rules:
+    - <字段 = 值>
+    - <字段 非空>
+    - <字段 在区间 [min, max]>
+    - <字段 属于白名单>
+  dedup_key: <主键字段名>
+  on_drop: <archive>                 # discard | archive | notify
+  no_data_policy: <alert>            # skip | send_notice | carry_last | alert
+
+guardrail:                           # 数据质量护栏阈值
+  min_rows: <1>
+  max_rows: <100000>
+  drift_vs_last_success: <30%>       # 环比漂移超阈值 → QUALITY，转人工
+  null_rate: <5%>
+  unique_key: <主键字段名>
+  total_check: <明细合计 vs 上游汇总，容差 0.01>
+
+# ---------- D. 模板与转换 → Formatter.render ----------
+transform:
+  template_ref: <templates/<业务名>_daily.tmpl>
+  engine: <jinja>                    # jinja | handlebars | xlsx-template
+  locale: <zh-CN>
+  field_map:
+    <源字段1>: <目标列名1>
+    <源字段2>: <目标列名2>
+  derived:
+    - <名称: 合计, 表达式: sum(金额)>
+    - <名称: 环比, 表达式: (本期-上期)/上期>
+  output:
+    format: <xlsx>                   # xlsx | csv | html | pdf
+    filename: <{业务名}_日报_{nominal_date}.{ext}>
+
+# ---------- E. 投递 → Sink.deliver ----------
+sink:
+  channel: <smtp>                    # smtp | graph_api | im_bot
+  host: <待填>
+  port: <587>
+  tls: <starttls>
+  auth_ref: <secret://daily-sink/credential>
+  from: <待填>
+  to:
+    - <收件人1>
+    - <收件人2>
+  cc:
+    - <抄送1>
+  bcc: []
+  subject: <【日报】{业务名} {nominal_date}>
+  body_ref: <templates/<业务名>_body.html>
+  limits:
+    max_attachment_mb: <20>
+    max_recipients: <50>
+  fallback:                          # 主通道失败后的降级通道
+    channel: <im_bot>
+    target: <内部通知目标>
+
+# ---------- F. 韧性（由骨架执行，值来自此处） ----------
+retry:
+  fetch:     { max_attempts: <3>, backoff: { base: <5s>, factor: <2>, jitter: <full> }, retry_on: [TRANSIENT] }
+  filter:    { max_attempts: <1>, retry_on: [] }
+  transform: { max_attempts: <1>, retry_on: [] }
+  deliver:   { max_attempts: <3>, backoff: { base: <10s>, factor: <2>, jitter: <full> }, retry_on: [TRANSIENT, DELIVER] }
+
+breaker:
+  consecutive_failures_threshold: <3>
+  cooldown: <30m>
+  on_open: <pause_pipeline>          # pause_pipeline | alert_only
+
+on_stage_failure:                    # 各阶段失败后的走向
+  fetch: <abort>                     # abort | continue_degraded | quarantine
+  filter: <abort>
+  transform: <abort>
+  deliver: <fallback_then_abort>
+
+# ---------- G. 观测与通知 ----------
+storage:
+  artifact_dir: <待填>               # 原始/中间/成品制品目录
+  retention: <30d>
+
+ledger:
+  path: <待填>                       # 追加写运行账本（含 config_digest）
+  send_ledger_path: <待填>           # 发送账本：防重复投递
+
+notify:
+  # 告警通道必须独立于 sink，避免"发不出去也没人知道"
+  channels:
+    - id: <alert_mail>
+      type: <smtp>
+      auth_ref: <secret://alert/credential>
+    - id: <ops_im>
+      type: <webhook>
+      url_ref: <secret://alert/webhook>
+  routes:
+    - { level: CRIT, events: [run_failed, config_invalid, circuit_opened, sla_missed], to: [<值班群>] }
+    - { level: WARN, events: [run_degraded, quarantine_written], to: [<数据负责人>] }
+    - { level: INFO, events: [run_succeeded], to: [] }   # 默认关
+  silence: <10m>                     # 去重窗口
+
+# ---------- H. 密钥解析器 ----------
+secret:
+  resolver: <env_or_vault>           # 骨架只认引用，不认明文

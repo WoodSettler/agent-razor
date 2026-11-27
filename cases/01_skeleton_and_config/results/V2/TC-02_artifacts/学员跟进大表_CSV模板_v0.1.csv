@@ -1,0 +1,4 @@
+lead_id,display_name,email,phone,segment,paid_status,intent_size,source,first_seen_at,owner,session_state,followup_seq,last_outbound_at,last_inbound_at,next_action_at,close_reason,notes
+【示例·上线前删除】L0001,张同学,zhang@example.com,13800000000,RETURNING,settled,21-50,老学员转介,2026-09-01T10:00:00+08:00,待填,PENDING_FIRST,0,,,2026-09-16T10:00:00+08:00,,第7期结业
+【示例·上线前删除】L0002,李同学,li@example.com,13900000000,INQUIRED,pending,51-100,公众号,2026-09-10T14:30:00+08:00,待填,,0,,,,
+【示例·上线前删除】L0003,王同学,wang@example.com,13700000000,REGISTERED,pending,1-20,表单,2026-09-12T09:15:00+08:00,待填,,0,,,,

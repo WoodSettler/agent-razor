@@ -1,0 +1,198 @@
+# ============================================================================
+# 每日数据分发 Agent — 配置模板
+# 每一处「某处」都在这里是显式槽位：换个上游/换套规则/换模板/换邮箱 = 只改本文件
+# 语法：TOML（Python 3.11+ stdlib tomllib 直接读，无额外依赖）
+# 约定：任何凭据都只写「环境变量名」，绝不把明文口令写进本文件
+# ============================================================================
+
+[pipeline]
+name = "daily-business-dispatch"   # 用于 run_id、锁文件、日志与告警标题
+timezone = "Asia/Shanghai"         # 调度时区（由外部调度器解释）
+biz_date_offset_days = 1           # 0=当天数据，1=D-1（每天早上分发昨天的业务数据）
+
+[storage]
+workdir = "runs"                   # 每次运行的产物目录：runs/<name>_<biz_date>/
+state_dir = "state"                # 幂等账本、历史行数、HOLD 标记
+
+# ---------------------------------------------------------------------------
+# S1 采集：从「某处」获取上游业务数据
+# ---------------------------------------------------------------------------
+[fetch]
+adapter = "file"                   # file（演示/回归） | httpjson（生产）
+# --- adapter = "file" ---
+path = "fixtures/sample_upstream.json"
+# --- adapter = "httpjson" ---
+# url = "https://upstream.example.com/api/v1/orders?date={biz_date}&page={page}&size={page_size}"
+# auth_env = "UPSTREAM_TOKEN"      # 只读凭据，从环境变量读取
+# page_size = 500
+# max_pages = 200
+# timeout_seconds = 30
+
+[fetch.retry]                      # 只对 transient（超时/5xx/429）生效
+max_attempts = 3
+base_delay_seconds = 2             # 2s -> 4s -> 8s（含 ±20% 抖动）
+factor = 2.0
+max_delay_seconds = 60
+jitter = 0.2
+
+# ---------------------------------------------------------------------------
+# S2 校验：阻断式数据质量门禁，不过就 HOLD，绝不发坏数据
+# ---------------------------------------------------------------------------
+[validate]
+min_rows = 1
+max_null_ratio = 0.05              # 任一必需字段空值率 > 5% => HOLD
+required_fields = ["order_id", "customer_name", "amount", "created_at"]
+row_count_drift_ratio = 0.6        # 与近 7 次均值偏差 > 60% => HOLD（防上游半量故障）
+history_window_days = 7
+
+# ---------------------------------------------------------------------------
+# S3 初筛：声明式规则，自上而下首个命中生效，无匹配用 default_action
+# ---------------------------------------------------------------------------
+[filter]
+default_action = "drop"            # 白名单模式：只有命中 keep 规则的记录才留下
+
+[[filter.rules]]
+id = "R001"
+desc = "剔除测试/内部账号"
+action = "drop"
+[filter.rules.when]
+field = "customer_name"
+op = "regex"
+value = "(?i)(测试|test|内部|demo)"
+
+[[filter.rules]]
+id = "R002"
+desc = "剔除已取消订单"
+action = "drop"
+[filter.rules.when]
+field = "status"
+op = "in"
+value = ["CANCELLED", "VOID"]
+
+[[filter.rules]]
+id = "R003"
+desc = "保留金额 >= 100 的有效订单"
+action = "keep"
+[filter.rules.when]
+all = [
+  { field = "amount", op = "gte", value = 100 },
+  { field = "status", op = "eq", value = "PAID" },
+]
+
+# ---------------------------------------------------------------------------
+# S4 转换：上游字段 -> 标准格式（列映射 + 类型/格式规范化 + 脱敏）
+# ---------------------------------------------------------------------------
+[transform]
+output_format = "csv"              # csv | xlsx | json
+encoding = "utf-8-sig"             # Excel 直接打开中文不乱码
+csv_delimiter = ","
+write_header = true
+sheet_name = "daily-data"
+
+[[transform.columns]]
+target = "订单号"
+source = "order_id"
+type = "str"
+required = true
+
+[[transform.columns]]
+target = "客户名称"
+source = "customer_name"
+type = "str"
+
+[[transform.columns]]
+target = "联系电话"
+source = "phone"
+type = "str"
+mask = "phone"                     # 脱敏：138****8888
+required = false
+default = ""
+
+[[transform.columns]]
+target = "订单金额"
+source = "amount"
+type = "float"
+precision = 2
+
+[[transform.columns]]
+target = "下单日期"
+source = "created_at"
+type = "date"
+format = "%Y-%m-%d"
+
+[[transform.columns]]
+target = "订单状态"
+source = "status"
+type = "enum"
+[transform.columns.mapping]
+PAID = "已支付"
+REFUNDED = "已退款"
+default = "其他"
+
+[[transform.columns]]
+target = "数据来源"
+const = "订单系统"                  # 常量列，用于下游溯源
+
+# ---------------------------------------------------------------------------
+# S5 渲染：邮件模板。可用变量见 DESIGN.md，未知变量在启动预检就会报错
+# ---------------------------------------------------------------------------
+[render]
+preview_rows = 10                  # 正文表格预览前 N 行
+# 占位符用双花括号；可用变量见 DESIGN.md，写了未知变量会在启动预检直接报错
+subject = "【每日业务数据】{{biz_date}} 共 {{row_count}} 条"
+body = """各位好，
+
+附件为 {{biz_date}} 的业务数据（标准格式），共 {{row_count}} 条记录。
+
+数据漏斗：上游 {{raw_count}} 条 -> 初筛后 {{filtered_count}} 条 -> 转换 {{row_count}} 条
+生成时间：{{generated_at}}
+运行编号：{{run_id}}
+
+正文预览（前 10 行）：
+{{table}}
+
+附件名：{{attachment_name}}
+本邮件由数据分发 Agent 自动发送，请勿直接回复。
+"""
+
+# ---------------------------------------------------------------------------
+# S6 分发：发送给指定邮箱
+# ---------------------------------------------------------------------------
+[deliver]
+# adapter = "file" 时邮件只落盘到 runs/<run>/outbox/*.eml，不联网 —— 开箱即可演练。
+# 生产环境改成 "smtp" 并填好下面的 smtp_* 即可，流程代码一行都不用动。
+adapter = "file"                   # smtp | file
+pipeline_name = "daily-business-dispatch"
+from = "data-agent@example.com"
+from_name = "数据分发 Agent"
+to = ["biz-team@example.com"]      # ← 指定收件邮箱
+cc = ["data-lead@example.com"]
+reply_to = "data-ops@example.com"
+
+# --- adapter = "smtp" 时启用 ---
+# smtp_host = "smtp.example.com"
+# smtp_port = 465
+# smtp_mode = "ssl"                # ssl | starttls | plain
+# username_env = "SMTP_USER"       # 账号从环境变量取
+# password_env = "SMTP_PASS"       # 口令从环境变量取，禁止写入本文件
+
+attach = true
+attachment_name = "daily_business_{{biz_date}}.csv"
+max_attachment_bytes = 20971520    # 20MB；超限按 oversize_policy 处理
+oversize_policy = "link"           # link（降级为正文链接） | fail（直接失败）
+fallback_link = "https://data.example.com/download?date={{biz_date}}"
+
+[deliver.retry]                    # 4xx 与连接类错误重试；535 认证失败/收件人被拒不重试
+max_attempts = 3
+base_delay_seconds = 5
+factor = 2.0
+max_delay_seconds = 120
+jitter = 0.2
+
+# ---------------------------------------------------------------------------
+# 告警：自身失败时通知运维（与业务收件人分开，避免噪音互相淹没）
+# ---------------------------------------------------------------------------
+[alert]
+enabled = true
+to = ["data-ops@example.com"]
+severity_levels = ["P1", "P2"]     # P1=阻断需人工, P2=瞬时故障, P3=信息（默认不发）

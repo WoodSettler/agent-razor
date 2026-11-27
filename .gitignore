@@ -1,0 +1,7 @@
+# Local handoff notes (do not publish)
+handoff.md
+
+# OS / Office temp files
+.DS_Store
+Thumbs.db
+~$*

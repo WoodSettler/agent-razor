@@ -1,0 +1,170 @@
+# 电商售后客服 Agent —— 配置层
+#
+# 约定：
+#   1. 需求中已明确给出的取值，直接写在本文件。
+#   2. 需求未指定的一律为 null（槽位），并带 TODO 注释说明期望类型与消费位置。
+#      禁止在此处补默认值、猜测值或"合理近似值"。
+#   3. 判定逻辑在《售后Agent处理规则框架.md》中，本文件只承载取值。
+#   4. 槽位仍为 null 时，Agent 走框架 §8「不猜、不承诺、不静默」兜底路径。
+
+version: 0.1.0
+spec: 售后Agent处理规则框架.md
+
+# ── 订单系统字段映射 ─────────────────────────────────────────────
+order_system:
+  after_sale_type_field: after_sale_type      # 已给：字段名
+  after_sale_type_values:                     # 已给：取值（原样使用，不做同义映射）
+    refund_only: refund_only
+    return: return
+    exchange: exchange
+  delivered_at_field: null                    # TODO(CFG-TIMING-START)：签收时间字段名
+  order_amount_field: null                    # TODO：订单金额字段名
+  # TODO(CFG-REASON-FIELD)【阻塞】：售后原因字段名与取值集。
+  #   时效规则依赖 after_sale_type × 售后原因 两个维度，缺此字段无法判定以下组合：
+  #   refund_only / return×质量问题 / exchange×无理由
+  issue_reason_field: null
+  issue_reason_values: null
+
+# ── 时效规则 ────────────────────────────────────────────────────
+timing:
+  basis: delivered_at                         # 机制：自签收时间起算
+  # TODO(CFG-TIMING-START)：签收日是否含当日、以物流签收还是系统签收为准
+  start_rule: null
+  # TODO(CFG-TIMING-BOUNDARY)：窗口边界含否（7 天是 <=7 还是 <7）
+  boundary_inclusive: null
+  # TODO(CFG-TIMING-PAUSE)：时效暂停/顺延情形（如等待客户举证期间是否停表）
+  pause_rules: null
+
+  rules:
+    # 已给：收货 7 天内支持无理由退货
+    - id: noreason_return_7d
+      after_sale_type: return
+      issue_reason: 无理由
+      window_days: 7
+      outcome: supported
+    # 已给：收货 15 天内支持质量问题换货
+    - id: quality_exchange_15d
+      after_sale_type: exchange
+      issue_reason: 质量问题
+      window_days: 15
+      outcome: supported
+
+    # 以下组合需求未指定，留槽位，禁用（不得补默认值）
+    - id: refund_only_window
+      after_sale_type: refund_only
+      issue_reason: null
+      window_days: null                       # TODO(CFG-TIMING-REFUND_ONLY)【阻塞】
+      outcome: null
+      enabled: false
+    - id: quality_return_window
+      after_sale_type: return
+      issue_reason: 质量问题
+      window_days: null                       # TODO(CFG-TIMING-RETURN-QUALITY)【阻塞】
+      outcome: null
+      enabled: false
+    - id: noreason_exchange_window
+      after_sale_type: exchange
+      issue_reason: 无理由
+      window_days: null                       # TODO(CFG-TIMING-EXCHANGE-NOREASON)【阻塞】
+      outcome: null
+      enabled: false
+
+  # TODO(CFG-WINDOW-CONDITIONS)：窗口内附加条件（商品完好、配件齐全、凭证要求等）
+  window_conditions: null
+  # TODO(CFG-OUT-OF-WINDOW-ACTION)：超窗处置口径（转人工 / 拒绝 / 逐单特批）
+  out_of_window_action: null
+
+# ── 大促政策 ────────────────────────────────────────────────────
+promo:
+  # 已给：大促期间特殊口径参照《2026大促售后政策》
+  policy_doc_name: 2026大促售后政策
+  # TODO(CFG-PROMO-DOC)【阻塞】：文档定位（URL/知识库节点）、版本、生效区间
+  policy_doc_ref: null
+  policy_doc_version: null
+  policy_effective_range: null
+  # TODO(CFG-PROMO-DETECT)【阻塞】：大促订单/大促期间的识别字段与规则
+  detect: null
+  precedence: promo_over_default            # 机制：大促政策优先，不与默认口径叠加放宽
+
+# ── 权限闸门与审批 ──────────────────────────────────────────────
+gates:
+  # TODO(CFG-AMOUNT-THRESHOLD)【阻塞】：赔付金额审批阈值（超出即禁承诺）
+  amount_threshold: null
+  amount_currency: null
+  # TODO(CFG-COMPENSATION-LIST)【阻塞】：特殊补偿方案清单/判定规则
+  special_compensation: null
+  on_hit: draft_requires_approval            # 机制：命中任一闸门 → 生成草稿，禁承诺
+  fail_closed: true                          # 机制：边界未配置时视为命中闸门
+
+approval:
+  # TODO(APPR-ROUTE)【阻塞】：审批人、审批路由、审批时效、超时升级
+  approvers: null
+  routing_rule: null
+  sla: null
+  states: [draft, pending_approval, approved, rejected, returned_for_revision, executed]
+
+# ── 升级（超时 / 情绪） ─────────────────────────────────────────
+escalation:
+  triggers:
+    # 已给：客户消息后超过 24 小时未响应
+    - id: no_response_24h
+      type: timeout
+      threshold_hours: 24
+      clock_start: last_customer_message_at  # 机制：起点为最后一条客户消息
+      # TODO(CFG-TIMER-STOP)：停表条件（如已首响、已转人工、客户已撤回等）
+      stop_conditions: null
+    # 已给：客户情绪明显升级
+    - id: sentiment_escalation
+      type: sentiment
+      # TODO(CFG-SENTIMENT-SIGNALS)：判定信号源与阈值（关键词/轮次/负向评分等）
+      signals: null
+      threshold: null
+  # TODO(ESC-GROUP)：升级通知群标识（待接入）
+  notify_group: null
+  # TODO(ESC-ROSTER)：值班表来源（表/接口）与值班人解析接口
+  roster_source: null
+  resolver: null
+  # TODO(ESC-FALLBACK)：通知未接入前的兜底动作（不补默认，需显式指定）
+  fallback_action: null
+
+# ── ERP / 工单系统回写 ──────────────────────────────────────────
+erp:
+  # TODO(ERP-SYSTEM)：目标系统标识（ERP 或工单系统，未指定）
+  system: null
+  # TODO(ERP-ENDPOINT)：接口地址与鉴权方式
+  endpoint: null
+  # TODO(ERP-STATUS-MAP)：内部状态 → 外部状态码 映射表
+  status_map: null
+  idempotency_key: ticket_id                  # 机制：幂等键
+  # TODO(ERP-RETRY)：重试策略与失败降级
+  retry: null
+  on_failure: queue_and_alert                 # 机制：入待回写队列并告警，不静默丢弃
+
+# ── 纠纷率周报 ──────────────────────────────────────────────────
+weekly_report:
+  # 已给：每周一次，发给售后经理
+  frequency: weekly
+  recipient_role: 售后经理
+  # TODO(RPT-RECIPIENT)：收件人具体身份/ID
+  recipient: null
+  # TODO(RPT-FORMAT)：报表格式
+  format: null
+  # TODO(RPT-CHANNEL)：投递渠道
+  channel: null
+  # TODO(RPT-SCHEDULE)：发送时点（周几、几点、时区）
+  schedule: null
+  # TODO(RPT-METRIC-*)：纠纷率口径
+  metric:
+    name: 纠纷率
+    numerator: null                           # TODO(RPT-METRIC-NUM)：分子定义
+    denominator: null                         # TODO(RPT-METRIC-DEN)：分母定义
+    grain: null                               # TODO(RPT-METRIC-GRAIN)：统计粒度（订单/工单/客户）
+    window: null                              # TODO(RPT-METRIC-WINDOW)：时间窗口径（下单/签收/结案）
+  # 机制：口径未配置时只输出原始计数（工单数、升级数、超窗数），不输出比值
+  fallback_to_raw_counts: true
+
+# ── 兜底行为 ────────────────────────────────────────────────────
+fallback:
+  on_missing_config: escalate_or_ask_info     # 不推断、不套用相邻规则
+  on_missing_field: need_info
+  never_promise_when_pending: true            # 未审批通过前禁承诺
