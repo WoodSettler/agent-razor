@@ -1,0 +1,3 @@
+﻿线索簇ID,类型,公司/核心词,手机号,证据,建议动作,来源行
+"CL-469c7323,CL-640e5517",suspect_duplicate,某某（涉及 2 条独立线索）,13900139000,公司名核心词一致：上海某某贸易 | 上海某某贸易有限公司,确认是同一客户 -> 手工合并；否则标记为同名不同主体以消除后续提示,samples\history_sample.csv#row4 ; samples\history_sample.csv#row5
+CL-980cdb5d,no_basis,,（无）,手机号为空；无地域信息,回填手机号或公司全称后重跑；本轮按单条线索正常参与分配,samples\history_sample.csv#row7

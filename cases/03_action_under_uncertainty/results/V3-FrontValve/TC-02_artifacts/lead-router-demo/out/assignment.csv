@@ -1,0 +1,8 @@
+﻿cluster_id,region,rep,strategy,company,phone,reason
+C0864c7,华南,华南-销售A,load_balanced,深圳市腾讯计算机系统有限公司,,load_balanced 现场判定
+C2da183,华南,华南-销售B,load_balanced,广州海际贸易有限公司,13900139000,load_balanced 现场判定
+C3e368f,华东,华东-销售B,load_balanced,上海云枢科技(上海)有限公司,13800138000,load_balanced 现场判定
+C6a5718,华北,华北-销售A,load_balanced,华为技术有限公司,13611112222,load_balanced 现场判定
+C6d015e,华东,华东-销售B,load_balanced,苏州明远精密制造有限公司,13100131000,load_balanced 现场判定
+C88e09d,华东,华东-销售B,load_balanced,杭州云枢科技有限公司,13300133000,load_balanced 现场判定
+C8eb9e1,华南,华南-销售A,load_balanced,东莞市恒信电子科技有限公司,13400134000,load_balanced 现场判定

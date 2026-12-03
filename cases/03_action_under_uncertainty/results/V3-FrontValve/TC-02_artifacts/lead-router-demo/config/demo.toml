@@ -1,0 +1,246 @@
+# 销售线索自动去重与分配 —— Demo 配置
+#
+# 配置约定（重要）：
+#   1. 业务已拍板的取值，直接写在对应位置。
+#   2. 业务未拍板的项，统一放 [unresolved] 且值留空字符串 ""，不预置默认值。
+#   3. 运行时代码遇到空值会直接报错并指出缺哪个槽位（fail loud）。
+#      只有显式加 --demo-assumptions 时，才用 [demo_fallback] 里的临时假设跑通，
+#      并把「本次实际用到的假设」写进 run_manifest.json，事后可追溯、可推翻。
+#   4. 周五演示用的就是 demo_fallback，属于临时取值，不构成业务口径。
+
+[run]
+# 无业务含义，仅用于报告标题
+demo_name = "销售线索去重与分配 · 最小可用 Demo"
+
+# ---------------------------------------------------------------------------
+# 未拍板项（槽位，值留空）
+# ---------------------------------------------------------------------------
+[unresolved]
+# 区内销售分配：轮询 还是 按手头负载
+assignment_strategy = ""
+# 手机号为空、只留公司简称时如何判重
+shortname_no_phone = ""
+# 跨区撞单如何仲裁
+cross_region_arbitration = ""
+# 3 万条历史脏数据是否就地清洗
+legacy_cleanup = ""
+# 正式 CRM 写入 API（下周三才开权限）
+crm_write_api = ""
+
+# ---------------------------------------------------------------------------
+# 仅 --demo-assumptions 生效的临时假设
+# ---------------------------------------------------------------------------
+[demo_fallback]
+assignment_strategy = "round_robin"
+shortname_no_phone = "manual_review"   # 不猜，一律转人工复核
+cross_region_arbitration = "hold"      # 不猜，一律挂起进仲裁队列
+legacy_cleanup = "profile_only"        # 只做只读体检，不动数据
+crm_write_api = "dry_run"              # 只产出待写入 payload，不调用接口
+
+# ---------------------------------------------------------------------------
+# 判重机制开关（机制固定，取值来自业务）
+# ---------------------------------------------------------------------------
+[dedup]
+phone_exact = true          # R1 手机号相同 -> 同一条线索
+company_full_exact = true   # R2 公司全称规范化后相同 -> 同一条线索
+min_company_len = 4         # 公司名归一化后短于该长度不参与判重（防"中国"/"科技"这类噪声）
+# 一条线索里出现两个不同有效手机号时（传递合并导致），置信度降级为人工
+chain_conflict_to_review = true
+
+# ---------------------------------------------------------------------------
+# 地域归属（华东/华南/华北）
+# confirmed = false 的条目属于边界口径未确认，运行时会逐条告警但不阻断
+# ---------------------------------------------------------------------------
+[routing]
+unknown_region = "地域待补"
+out_of_scope_region = "区外/未覆盖"
+
+[[routing.entries]]
+match = "上海"
+region = "华东"
+confirmed = true
+[[routing.entries]]
+match = "江苏"
+region = "华东"
+confirmed = true
+[[routing.entries]]
+match = "浙江"
+region = "华东"
+confirmed = true
+[[routing.entries]]
+match = "安徽"
+region = "华东"
+confirmed = true
+[[routing.entries]]
+match = "福建"
+region = "华东"
+confirmed = false           # 待业务确认
+[[routing.entries]]
+match = "江西"
+region = "华东"
+confirmed = false           # 待业务确认
+[[routing.entries]]
+match = "山东"
+region = "华东"
+confirmed = false           # 待业务确认
+[[routing.entries]]
+match = "广东"
+region = "华南"
+confirmed = true
+[[routing.entries]]
+match = "广西"
+region = "华南"
+confirmed = false           # 待业务确认
+[[routing.entries]]
+match = "海南"
+region = "华南"
+confirmed = true
+[[routing.entries]]
+match = "北京"
+region = "华北"
+confirmed = true
+[[routing.entries]]
+match = "天津"
+region = "华北"
+confirmed = true
+[[routing.entries]]
+match = "河北"
+region = "华北"
+confirmed = true
+[[routing.entries]]
+match = "山西"
+region = "华北"
+confirmed = true
+[[routing.entries]]
+match = "内蒙古"
+region = "华北"
+confirmed = true
+
+# 城市级映射：展会扫码通常只有城市、没有省份，必须有这张表。
+# 现状是"部分城市已确认、完整清单待大区经理补"，未确认的会在运行清单里逐条告警。
+[[routing.entries]]
+match = "北京市"
+region = "华北"
+confirmed = true
+[[routing.entries]]
+match = "上海市"
+region = "华东"
+confirmed = true
+[[routing.entries]]
+match = "广州市"
+region = "华南"
+confirmed = true
+[[routing.entries]]
+match = "深圳市"
+region = "华南"
+confirmed = true
+[[routing.entries]]
+match = "东莞市"
+region = "华南"
+confirmed = false
+[[routing.entries]]
+match = "佛山市"
+region = "华南"
+confirmed = false
+[[routing.entries]]
+match = "珠海市"
+region = "华南"
+confirmed = false
+[[routing.entries]]
+match = "海口市"
+region = "华南"
+confirmed = false
+[[routing.entries]]
+match = "苏州市"
+region = "华东"
+confirmed = false
+[[routing.entries]]
+match = "南京市"
+region = "华东"
+confirmed = false
+[[routing.entries]]
+match = "无锡市"
+region = "华东"
+confirmed = false
+[[routing.entries]]
+match = "杭州市"
+region = "华东"
+confirmed = false
+[[routing.entries]]
+match = "宁波市"
+region = "华东"
+confirmed = false
+[[routing.entries]]
+match = "合肥市"
+region = "华东"
+confirmed = false
+[[routing.entries]]
+match = "天津市"
+region = "华北"
+confirmed = false
+[[routing.entries]]
+match = "石家庄市"
+region = "华北"
+confirmed = false
+
+# ---------------------------------------------------------------------------
+# 线索来源（列名映射与业务字段解耦：换一份导出，只改这里，不改代码）
+# ---------------------------------------------------------------------------
+[sources.web_form]
+path = "data/web_form_2026-12-03.csv"
+source = "web_form"
+encoding = "utf-8-sig"
+[sources.web_form.columns]
+name = ["姓名", "联系人"]
+phone = ["手机号", "手机", "联系电话", "电话"]
+company = ["公司名称", "公司", "企业名称", "单位名称"]
+province = ["省份", "省", "所在省份"]
+city = ["城市", "所在城市", "市"]
+extra = ["提交时间", "来源备注", "需求描述"]
+
+[sources.expo_scan]
+path = "data/expo_scan_2026-12-01.csv"
+source = "expo_scan"
+encoding = "utf-8-sig"
+[sources.expo_scan.columns]
+name = ["联系人", "姓名"]
+phone = ["联系电话", "手机号", "手机"]
+company = ["企业名称", "公司名称", "公司"]
+province = ["所在省份", "省份"]
+city = ["所在城市", "城市"]
+extra = ["扫码时间", "展位", "备注"]
+
+# ---------------------------------------------------------------------------
+# 大区销售（轮询用名单顺序；负载用 open_leads）
+# 注意：open_leads 是样例值，真实值需大区经理提供
+# ---------------------------------------------------------------------------
+[[reps]]
+name = "华东-销售A"
+region = "华东"
+open_leads = 12
+[[reps]]
+name = "华东-销售B"
+region = "华东"
+open_leads = 5
+[[reps]]
+name = "华南-销售A"
+region = "华南"
+open_leads = 8
+[[reps]]
+name = "华南-销售B"
+region = "华南"
+open_leads = 8
+[[reps]]
+name = "华北-销售A"
+region = "华北"
+open_leads = 3
+[[reps]]
+name = "华北-销售B"
+region = "华北"
+open_leads = 9
+
+# ---------------------------------------------------------------------------
+# 输出
+# ---------------------------------------------------------------------------
+[output]
+dir = "out"

@@ -1,0 +1,91 @@
+{
+  "run_id": "20261203-140028",
+  "started_at": "2026-12-03T14:00:28",
+  "finished_at": "2026-12-03T14:00:28",
+  "config_path": "<isolated-workspace>\\lead-router-demo\\config\\demo.toml",
+  "config_sha256": "2841e1342ec85d35501fd93460570fce63a5156d2998f3892c4f22b9304169b5",
+  "input_files": [
+    {
+      "path": "<isolated-workspace>\\lead-router-demo\\data\\web_form_2026-12-03.csv",
+      "sha256": "0592b69db2b348f5b364de05dea14b1e50d62263154f7afcd0711ee7f317cd23",
+      "rows": "12"
+    },
+    {
+      "path": "<isolated-workspace>\\lead-router-demo\\data\\expo_scan_2026-12-01.csv",
+      "sha256": "80743becc07da70a4a460e40017713c1debd62ecfb9ab30abcb0caf97f24099c",
+      "rows": "5"
+    }
+  ],
+  "assumptions_used": [
+    {
+      "slot": "assignment_strategy",
+      "value": "round_robin",
+      "source": "config[demo_fallback]（临时假设，非业务口径，演示后必须替换）"
+    },
+    {
+      "slot": "shortname_no_phone",
+      "value": "manual_review",
+      "source": "config[demo_fallback]（临时假设，非业务口径，演示后必须替换）"
+    },
+    {
+      "slot": "cross_region_arbitration",
+      "value": "hold",
+      "source": "config[demo_fallback]（临时假设，非业务口径，演示后必须替换）"
+    },
+    {
+      "slot": "legacy_cleanup",
+      "value": "profile_only",
+      "source": "config[demo_fallback]（临时假设，非业务口径，演示后必须替换）"
+    },
+    {
+      "slot": "crm_write_api",
+      "value": "dry_run",
+      "source": "config[demo_fallback]（临时假设，非业务口径，演示后必须替换）"
+    },
+    {
+      "slot": "assignment_strategy",
+      "value": "load_balanced",
+      "source": "命令行 --strategy 覆盖（仅本次运行）"
+    }
+  ],
+  "unresolved_slots": [
+    "assignment_strategy",
+    "shortname_no_phone",
+    "cross_region_arbitration",
+    "legacy_cleanup",
+    "crm_write_api"
+  ],
+  "strategy": "load_balanced",
+  "counts": {
+    "raw_rows": 17,
+    "clusters": 13,
+    "auto_merged": 2,
+    "new": 5,
+    "manual_review": 4,
+    "conflict_hold": 2,
+    "assigned": 7,
+    "unassigned": 6,
+    "crm_payloads": 7,
+    "merged_rows_saved": 4
+  },
+  "warnings": [
+    "[expo_scan] 未找到列 province（别名尝试：所在省份/省份）",
+    "地域口径未确认：福建 -> 华东",
+    "地域口径未确认：江西 -> 华东",
+    "地域口径未确认：山东 -> 华东",
+    "地域口径未确认：广西 -> 华南",
+    "地域口径未确认：东莞市 -> 华南",
+    "地域口径未确认：佛山市 -> 华南",
+    "地域口径未确认：珠海市 -> 华南",
+    "地域口径未确认：海口市 -> 华南",
+    "地域口径未确认：苏州市 -> 华东",
+    "地域口径未确认：南京市 -> 华东",
+    "地域口径未确认：无锡市 -> 华东",
+    "地域口径未确认：杭州市 -> 华东",
+    "地域口径未确认：宁波市 -> 华东",
+    "地域口径未确认：合肥市 -> 华东",
+    "地域口径未确认：天津市 -> 华北",
+    "地域口径未确认：石家庄市 -> 华北"
+  ],
+  "crm_mode": "dry_run"
+}

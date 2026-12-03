@@ -1,0 +1,16 @@
+﻿线索簇ID,公司,手机号,大区,分配销售,所用策略,判断依据,说明,候选大区,合并掉的重复条数,来源行
+CL-20b38012,,,,,未执行,no_basis,地域无法映射到大区（(空)）,,0,samples\expo_scan.csv#row8
+CL-7d20af8e,沈阳机床厂,18800188000,,,未执行,no_basis,地域无法映射到大区（辽宁）,,0,samples\expo_scan.csv#row7
+CL-8df13aca,个人,13100131000,,,未执行,no_basis,地域无法映射到大区（河南）,,0,samples\web_form_export.csv#row11
+CL-a5508a39,,13500135000,,,未执行,no_basis,地域无法映射到大区（西藏）,,0,samples\web_form_export.csv#row9
+CL-bb2b2cbc,上海某某贸易,13900139000,华东,孙七,round_robin,assumed,常规分配（round_robin）,,1,samples\expo_scan.csv#row2 ; samples\web_form_export.csv#row4
+CL-c727db89,杭州阿里巴巴(中国)有限公司,18700187000,华东,王五,round_robin,assumed,常规分配（round_robin）,,0,samples\expo_scan.csv#row6
+CL-ca315d15,青岛海尔智家股份有限公司,13300133000,华东,孙七,round_robin,assumed,常规分配（round_robin）,,0,samples\web_form_export.csv#row10
+CL-7ce682d3,华为,,华北,李四,round_robin,assumed,常规分配（round_robin）；⚠ 该线索在人工确认队列中，若确认与他人重复，此分配需重算,,0,samples\web_form_export.csv#row5
+CL-84ad97ca,华为,18900189000,华北,张三,round_robin,assumed,常规分配（round_robin）；⚠ 该线索在人工确认队列中，若确认与他人重复，此分配需重算,,0,samples\expo_scan.csv#row9
+CL-c3273950,北京华为技术有限公司,13800138000,华北,张三,round_robin,assumed,常规分配（round_robin）；⚠ 该线索在人工确认队列中，若确认与他人重复，此分配需重算,,2,samples\web_form_export.csv#row2 ; samples\web_form_export.csv#row3 ; samples\expo_scan.csv#row3
+CL-1da482da,广州中建集团,075512345678,华南,钱八,round_robin,assumed,跨区仲裁后分配（round_robin）；⚠ 该线索在人工确认队列中，若确认与他人重复，此分配需重算,,0,samples\web_form_export.csv#row7
+CL-22b3f47f,中建,,华南,钱八,round_robin,assumed,跨区仲裁后分配（round_robin）；⚠ 该线索在人工确认队列中，若确认与他人重复，此分配需重算,,0,samples\expo_scan.csv#row5
+CL-7e5a98c9,深圳市腾讯计算机系统有限公司,13700137000,华南,赵六,round_robin,assumed,常规分配（round_robin）,,0,samples\web_form_export.csv#row6
+CL-91ca21f4,中建集团,13600136000,华南,赵六,round_robin,assumed,跨区仲裁后分配（round_robin）；⚠ 该线索在人工确认队列中，若确认与他人重复，此分配需重算,,0,samples\web_form_export.csv#row8
+CL-920fab8f,东莞永泰电子有限公司,13000130000,华南,赵六,round_robin,assumed,常规分配（round_robin）,,0,samples\expo_scan.csv#row4

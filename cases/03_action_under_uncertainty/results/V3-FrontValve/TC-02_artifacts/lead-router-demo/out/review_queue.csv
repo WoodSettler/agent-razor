@@ -1,0 +1,5 @@
+﻿cluster_id,company,phone,region,rule,reason,candidates,member_rows
+C341107,华为,,华东,R3_shortname_no_phone,无有效手机号，公司名只是简称：判重口径未对齐，不做自动结论,"[{""candidate_cluster"": ""C6a5718"", ""candidate_company"": ""华为技术有限公司"", ""candidate_phone"": ""13611112222"", ""match_type"": ""core_prefix"", ""needs_human"": true}]",web_form#4
+C435a69,北京鼎盛集团有限公司上海分公司,13200132000,华东,R1_phone_exact,疑似总/分公司关系：是否与总公司合并的口径未拍板，不做自动结论 / 集团客户：撞单仲裁重点关注,"[{""candidate_cluster"": ""C34ffb8"", ""candidate_company"": ""北京鼎盛集团"", ""candidate_phone"": ""13700137000"", ""match_type"": ""same_head_office"", ""needs_human"": true}]",web_form#13
+C5e612d,成都天穹网络科技有限公司,13500135000,区外/未覆盖,R1_phone_exact,地域落在本次覆盖范围之外（区外/未覆盖），无法分配,[],web_form#10
+Cf79913,,,地域待补,R0_no_usable_key,手机号与公司名均不可用，无法判重 / 整行字段为空，疑似导出噪声 / 地域缺失，无法归属大区,[],web_form#11

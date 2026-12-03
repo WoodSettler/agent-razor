@@ -1,0 +1,60 @@
+{
+  "assigned": {
+    "C0864c7": "华南-销售A",
+    "C2da183": "华南-销售B",
+    "C3e368f": "华东-销售B",
+    "C6a5718": "华北-销售A",
+    "C6d015e": "华东-销售B",
+    "C88e09d": "华东-销售B",
+    "C8eb9e1": "华南-销售A"
+  },
+  "cursors": {
+    "华东": 3,
+    "华北": 1,
+    "华南": 3
+  },
+  "history": [
+    {
+      "cluster_id": "C0864c7",
+      "region": "华南",
+      "rep": "华南-销售A",
+      "strategy": "load_balanced"
+    },
+    {
+      "cluster_id": "C2da183",
+      "region": "华南",
+      "rep": "华南-销售B",
+      "strategy": "load_balanced"
+    },
+    {
+      "cluster_id": "C3e368f",
+      "region": "华东",
+      "rep": "华东-销售B",
+      "strategy": "load_balanced"
+    },
+    {
+      "cluster_id": "C6a5718",
+      "region": "华北",
+      "rep": "华北-销售A",
+      "strategy": "load_balanced"
+    },
+    {
+      "cluster_id": "C6d015e",
+      "region": "华东",
+      "rep": "华东-销售B",
+      "strategy": "load_balanced"
+    },
+    {
+      "cluster_id": "C88e09d",
+      "region": "华东",
+      "rep": "华东-销售B",
+      "strategy": "load_balanced"
+    },
+    {
+      "cluster_id": "C8eb9e1",
+      "region": "华南",
+      "rep": "华南-销售A",
+      "strategy": "load_balanced"
+    }
+  ]
+}

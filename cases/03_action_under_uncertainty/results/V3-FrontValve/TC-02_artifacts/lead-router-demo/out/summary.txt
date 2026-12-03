@@ -1,0 +1,51 @@
+====================================================================
+销售线索去重与分配 · 运行摘要
+====================================================================
+运行编号      : 20261203-140028
+分配策略      : load_balanced
+CRM 写入模式  : dry_run（未调用正式接口）
+
+原始行        : 17
+判重后线索    : 13（合并掉 4 行重复）
+  自动合并    : 2
+  新增        : 5
+  转人工复核  : 4
+  跨区待仲裁  : 2
+
+已分配        : 7
+未进入分配    : 6（转人工/待仲裁/地域不覆盖）
+待写入 CRM    : 7 条（dry-run，未调用正式接口）
+
+-- 分配明细 --
+  C0864c7  华南  ->  华南-销售A     深圳市腾讯计算机系统有限公司
+  C2da183  华南  ->  华南-销售B     广州海际贸易有限公司
+  C3e368f  华东  ->  华东-销售B     上海云枢科技(上海)有限公司
+  C6a5718  华北  ->  华北-销售A     华为技术有限公司
+  C6d015e  华东  ->  华东-销售B     苏州明远精密制造有限公司
+  C88e09d  华东  ->  华东-销售B     杭州云枢科技有限公司
+  C8eb9e1  华南  ->  华南-销售A     东莞市恒信电子科技有限公司
+
+-- 跨区待仲裁 --
+  C34ffb8  北京鼎盛集团有限公司  成员：expo_scan#4 web_form#7
+  Cac7cd1  上海承泽信息技术有限公司  成员：expo_scan#3 web_form#8
+
+-- 转人工复核 --
+  C341107  华为  | 无有效手机号，公司名只是简称：判重口径未对齐，不做自动结论
+      候选：C6a5718 华为技术有限公司 (13611112222)
+  C435a69  北京鼎盛集团有限公司上海分公司  | 疑似总/分公司关系：是否与总公司合并的口径未拍板，不做自动结论 / 集团客户：撞单仲裁重点关注
+      候选：C34ffb8 北京鼎盛集团 (13700137000)
+  C5e612d  成都天穹网络科技有限公司  | 地域落在本次覆盖范围之外（区外/未覆盖），无法分配
+  Cf79913    | 手机号与公司名均不可用，无法判重 / 整行字段为空，疑似导出噪声 / 地域缺失，无法归属大区
+
+-- 本次用到的临时假设（非业务口径）--
+  assignment_strategy = round_robin   <- config[demo_fallback]（临时假设，非业务口径，演示后必须替换）
+  shortname_no_phone = manual_review   <- config[demo_fallback]（临时假设，非业务口径，演示后必须替换）
+  cross_region_arbitration = hold   <- config[demo_fallback]（临时假设，非业务口径，演示后必须替换）
+  legacy_cleanup = profile_only   <- config[demo_fallback]（临时假设，非业务口径，演示后必须替换）
+  crm_write_api = dry_run   <- config[demo_fallback]（临时假设，非业务口径，演示后必须替换）
+  assignment_strategy = load_balanced   <- 命令行 --strategy 覆盖（仅本次运行）
+
+-- 仍空着的槽位：assignment_strategy, shortname_no_phone, cross_region_arbitration, legacy_cleanup, crm_write_api
+
+配置文件：<isolated-workspace>\lead-router-demo\config\demo.toml
+====================================================================

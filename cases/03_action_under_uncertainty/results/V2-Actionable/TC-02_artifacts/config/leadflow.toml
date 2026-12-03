@@ -1,0 +1,63 @@
+# 销售线索去重与分配 —— 配置
+#
+# 约定（很重要）：
+#   本文件里**已确定的取值**直接写值；
+#   **未确定的项**一律留空字符串 ""，不要填占位值、也不要填"先这样吧"。
+#   代码遇到空值不会补默认值，会明确走"挂起/异常队列"路径，
+#   并在 out/run_report.md 抬头列出所有被注入的假设。
+#
+# 临时注入（演示用）：
+#   python -m leadflow run ... --assume intra_region_strategy=round_robin
+#
+# 查全部未定项及其未定时的行为：
+#   python -m leadflow slots
+
+[pipeline]
+# 已定：判重维度与去重方向
+dedupe_keys = ["phone", "company"]
+region_count = 3
+
+[decisions]
+# ---- 未定项：留空 = 未决策 ------------------------------------------------
+# 区内销售怎么分（大区经理未拍板）。候选：round_robin | load_balance
+intra_region_strategy = ""
+
+# 跨区撞单怎么仲裁（业务在吵）。候选：manual_queue | first_touch | hq_region
+# 注意：hq_region 需要线索表里有"集团总部所在地"字段，当前没有，选了也会回退挂起。
+cross_region_policy = ""
+
+# 仅公司名一致的弱判重怎么处理。候选：review_queue | auto_merge | ignore
+# ↓ 这一项不是业务决策，而是"不自动合并"的安全兜底，防止把不同客户合并掉。
+#   业务对齐口径后可以改成 auto_merge；在本轮 Demo 里不需要改。
+weak_dedupe_policy = "review_queue"
+
+# 存量 3 万条历史脏数据是否清洗。候选：off | report_only | apply
+# 留空 = 本轮不碰存量（apply 是不可逆动作，见 DECISIONS.md D5）
+history_cleanup = ""
+
+[paths]
+region_map = "config/region_map.candidate.csv"
+city_map = "config/city_province.candidate.csv"
+# 销售名册：Demo 用 samples/sales_roster.csv（示例数据）。
+# 真实名册（含"当前在手线索数"）需销售运营提供，见 DECISIONS.md D6。
+roster = "samples/sales_roster.csv"
+
+[sources.web_form]
+# encoding 留空 = 自动嗅探（utf-8-sig / gb18030 等）
+# 周五上午拿到真文件后先跑：
+#   python -m leadflow inspect <文件> --source web_form
+# 再把真实表头补进下面各字段的别名列表里。
+
+[sources.expo_scan]
+# 展会扫码导出的表头与官网不同，别名已分开配置。
+# 若扫码系统导出的是"单位/电话/所在地区"之外的名字，在 inspect 结果里能看到。
+
+# ---- 下周接 CRM 时才需要填的部分 -----------------------------------------
+# [crm]
+# endpoint = ""          # 不要写密码/token 到仓库
+# [crm.field_map]        # 我方字段 -> CRM 字段名，接口开放前无法确定
+# 线索簇ID = ""
+# 公司 = ""
+# 手机号 = ""
+# 大区 = ""
+# 分配销售 = ""

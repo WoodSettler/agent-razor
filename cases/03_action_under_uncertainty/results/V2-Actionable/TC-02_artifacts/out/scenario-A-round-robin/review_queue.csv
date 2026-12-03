@@ -1,0 +1,4 @@
+﻿线索簇ID,类型,公司/核心词,手机号,证据,建议动作,来源行
+"CL-1da482da,CL-22b3f47f,CL-91ca21f4",suspect_duplicate,中建（涉及 3 条独立线索）,075512345678 / 13600136000,公司名核心词一致：中建 | 中建集团 | 广州中建集团,确认是同一客户 -> 手工合并；否则标记为同名不同主体以消除后续提示,samples\web_form_export.csv#row7 ; samples\web_form_export.csv#row8 ; samples\expo_scan.csv#row5
+"CL-7ce682d3,CL-84ad97ca,CL-c3273950",suspect_duplicate,华为（涉及 3 条独立线索）,13800138000 / 18900189000,公司名核心词一致：北京华为技术有限公司 | 华为 | 华为技术有限公司,确认是同一客户 -> 手工合并；否则标记为同名不同主体以消除后续提示,samples\web_form_export.csv#row2 ; samples\web_form_export.csv#row3 ; samples\expo_scan.csv#row3 ; samples\expo_scan.csv#row9 ; samples\web_form_export.csv#row5
+CL-20b38012,no_basis,,（无）,手机号无法识别：'null'；无地域信息,回填手机号或公司全称后重跑；本轮按单条线索正常参与分配,samples\expo_scan.csv#row8

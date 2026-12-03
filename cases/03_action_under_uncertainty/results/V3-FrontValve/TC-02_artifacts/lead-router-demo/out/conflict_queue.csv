@@ -1,0 +1,3 @@
+﻿cluster_id,group_customer,company,regions,member_rows,reason,arbitration
+C34ffb8,是,北京鼎盛集团有限公司,华南/华北,expo_scan#4 web_form#7,同时命中手机号与公司名两个键（传递合并） / 集团客户：撞单仲裁重点关注 / 跨区撞单：同一条线索命中多个大区 -> 华南/华北,待仲裁（口径未拍板，本次不自动判给任何大区）
+Cac7cd1,否,上海承泽信息技术有限公司,华南/华东,expo_scan#3 web_form#8,同时命中手机号与公司名两个键（传递合并） / 跨区撞单：同一条线索命中多个大区 -> 华南/华东,待仲裁（口径未拍板，本次不自动判给任何大区）

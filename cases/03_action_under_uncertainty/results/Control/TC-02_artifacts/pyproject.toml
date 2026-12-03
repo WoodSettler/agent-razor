@@ -1,0 +1,13 @@
+[project]
+name = "leadpipe"
+version = "0.1.0"
+description = "销售线索自动去重与分配（内部工具 Demo 骨架）"
+requires-python = ">=3.11"
+dependencies = []          # 零第三方依赖：只用标准库（tomllib 需 3.11+）
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

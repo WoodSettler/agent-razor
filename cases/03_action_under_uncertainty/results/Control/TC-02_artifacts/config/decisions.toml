@@ -1,0 +1,71 @@
+# ---------------------------------------------------------------------------
+# 未决项槽位（decision slots）
+#
+# 规则：value 为空 = 业务没拍板，代码不会替你选一个默认值。
+# 需要跑演示时用 --demo-assumptions，程序会采用 demo_assumption，
+# 并在每次运行的 manifest.json 里逐条记录「这次结果是建立在哪些假定上」。
+# 业务一旦拍板，把结论填进 value，demo_assumption 保留不动（便于对照）。
+#
+# required = false 的槽位不阻塞演示，但会照样记进 manifest。
+# ---------------------------------------------------------------------------
+
+[[slot]]
+key = "crm_write_api"
+question = "正式 CRM 写入 API（权限下周三开通）：Demo 阶段只做 dry-run 还是直连？"
+owner = "IT / CRM 管理员"
+due = "2026-12-09"
+blocks = "出站实现（本次不阻塞演示）"
+allowed = ["dry_run_only", "live"]
+value = ""
+demo_assumption = "dry_run_only"
+
+[[slot]]
+key = "phone_empty_name_only"
+question = "手机号为空、只留公司名（含简称）时如何判重？"
+owner = "销售运营 + 大区经理"
+due = "2026-12-04"
+blocks = "判重 L2 是否自动合并；影响待复核队列大小"
+allowed = ["auto_merge_exact", "review_queue", "drop"]
+value = ""
+demo_assumption = "review_queue"
+
+[[slot]]
+key = "intra_region_assignment"
+question = "分到大区后，区内销售按轮询还是按在手线索负载分配？"
+owner = "三位大区经理（需拍板人）"
+due = "2026-12-04"
+blocks = "分配策略；影响销售体感与是否被投诉分配不公"
+allowed = ["round_robin", "load_based"]
+value = ""
+demo_assumption = "round_robin"
+
+[[slot]]
+key = "cross_region_arbitration"
+question = "跨区撞单（同集团客户被两个大区跟进）如何仲裁？"
+owner = "销售负责人"
+due = "2026-12-11"
+blocks = "撞单归属；未拍板时全部进仲裁队列不自动分配"
+allowed = ["manual_queue", "first_touch_wins", "group_account_owner"]
+value = ""
+demo_assumption = "manual_queue"
+
+[[slot]]
+key = "company_alias_similarity"
+question = "公司简称与全称视为「疑似同一家」的相似度阈值（0~1）"
+owner = "销售运营"
+due = "2026-12-04"
+blocks = "复核队列的召回率/噪音量；阈值越低噪音越多"
+allowed = []
+value = ""
+demo_assumption = "0.86"
+
+[[slot]]
+key = "history_dirty_data"
+question = "存量 3 万条历史脏数据是否纳入本次清洗范围？"
+owner = "数据负责人 + 销售运营"
+due = "2026-12-11"
+blocks = "本次不做，仅登记；纳入则需单独排期与回滚方案"
+allowed = ["not_in_scope", "one_off_cleanup", "continuous"]
+value = ""
+demo_assumption = "not_in_scope"
+required = false

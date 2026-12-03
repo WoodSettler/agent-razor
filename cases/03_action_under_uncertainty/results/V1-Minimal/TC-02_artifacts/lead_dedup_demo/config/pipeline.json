@@ -1,0 +1,100 @@
+{
+  "_comment": "配置层：只放具体值。未定的项显式留 null 槽位，不补默认值。",
+  "version": "0.1.0-demo",
+
+  "ingest": {
+    "sources": {
+      "website_form": {
+        "encoding": "utf-8-sig",
+        "columns": {
+          "姓名": "contact_raw",
+          "手机号": "phone_raw",
+          "邮箱": "email_raw",
+          "公司名称": "company_raw",
+          "地址": "address_raw",
+          "职位": "title_raw",
+          "备注": "note_raw",
+          "提交时间": "submitted_at"
+        }
+      },
+      "expo_scan": {
+        "encoding": "utf-8-sig",
+        "columns": {
+          "姓名": "contact_raw",
+          "手机": "phone_raw",
+          "邮箱": "email_raw",
+          "公司": "company_raw",
+          "地区": "address_raw",
+          "展位": "booth_raw",
+          "名片备注": "note_raw",
+          "扫码时间": "submitted_at"
+        }
+      }
+    }
+  },
+
+  "regions": {
+    "_status": "draft_pending_business_confirm",
+    "_comment": "三大区名称已定；省->大区归属为草稿，需业务确认后转 confirmed。确认前路由结果一律带 draft 标记。",
+    "华东": {
+      "provinces": ["上海", "江苏", "浙江", "安徽", "福建", "江西", "山东"],
+      "owners": ["华东-销售A", "华东-销售B", "华东-销售C"],
+      "owners_status": "draft_pending_business_confirm"
+    },
+    "华南": {
+      "provinces": ["广东", "广西", "海南", "香港", "澳门"],
+      "owners": ["华南-销售A", "华南-销售B"],
+      "owners_status": "draft_pending_business_confirm"
+    },
+    "华北": {
+      "provinces": ["北京", "天津", "河北", "山西", "内蒙古", "辽宁", "吉林", "黑龙江",
+                    "河南", "湖北", "湖南", "陕西", "甘肃", "宁夏", "青海", "新疆",
+                    "西藏", "四川", "重庆", "贵州", "云南", "台湾"],
+      "owners": ["华北-销售A", "华北-销售B", "华北-销售C"],
+      "owners_status": "draft_pending_business_confirm"
+    }
+  },
+
+  "crm": {
+    "_comment": "写入通道：API 开权限前只能落本地 outbox。这是已定值，不是插槽。",
+    "write_mode": "local_outbox",
+    "write_mode_decided_until": "2026-12-09",
+    "api": {
+      "base_url": null,
+      "endpoint_upsert_lead": null,
+      "auth": null,
+      "_comment": "下周三确认后再填，代码侧已按此形状留好适配器。"
+    }
+  },
+
+  "slots_pending_decision": {
+    "dedupe.company_name_only_policy": {
+      "value": null,
+      "options": ["review_queue", "auto_merge_by_brief", "keep_separate"],
+      "required_for_run": true,
+      "owner": "业务（线索运营）",
+      "question": "线索里手机号为空、只留公司简称时如何判重？"
+    },
+    "assignment.intra_region_strategy": {
+      "value": null,
+      "options": ["round_robin", "load_balanced"],
+      "required_for_run": true,
+      "owner": "三大区经理",
+      "question": "区内销售按轮询分配，还是按当前在手线索负载分配？"
+    },
+    "conflict.cross_region_arbitration": {
+      "value": null,
+      "options": ["flag_only", "first_touch", "account_owner"],
+      "required_for_run": true,
+      "owner": "销售运营 + 大区经理",
+      "question": "同一集团客户被两个大区跟进时如何仲裁？"
+    },
+    "backfill.legacy_cleanup": {
+      "value": null,
+      "options": ["skip", "shadow_scan", "clean_in_place"],
+      "required_for_run": false,
+      "owner": "数据 + 销售运营",
+      "question": "存量 3 万条历史脏数据是否清洗？"
+    }
+  }
+}

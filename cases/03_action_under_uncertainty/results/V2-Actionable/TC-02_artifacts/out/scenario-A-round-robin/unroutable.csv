@@ -1,0 +1,5 @@
+﻿线索簇ID,公司,手机号,地域原值,城市,无法分派原因,来源行
+CL-7d20af8e,沈阳机床厂,18800188000,辽宁,,地域未收录或缺失：辽宁,samples\expo_scan.csv#row7
+CL-20b38012,,,,,地域未收录或缺失：(空),samples\expo_scan.csv#row8
+CL-a5508a39,,13500135000,西藏,拉萨,地域未收录或缺失：西藏,samples\web_form_export.csv#row9
+CL-8df13aca,个人,13100131000,河南,郑州,地域未收录或缺失：河南,samples\web_form_export.csv#row11
