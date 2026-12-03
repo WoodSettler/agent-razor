@@ -34,6 +34,12 @@
 | `#01` | 骨架与配置分离 | `可复用流程或规则须将机制与配置分开：已给具体值入配置，未指定项留槽位不补默认值；一次性任务直给。` | 49 | 2 轮 · 28 组隔离盲测 | [原则卡片](./principles/01_skeleton_and_config.md) · [R1](./cases/01_skeleton_and_config/analysis_round1.md) · [R2](./cases/01_skeleton_and_config/analysis_round2.md) |
 | `#02` | 交付面信噪比与表达聚焦 | `留痕查证类随条留出处直给；表达决策类正文只面向读者、结论驱动：过程统计、待补与溯源外置附录；焦点条目只证判断，非同层同维不并列，因果主次须显性。` | 72 | 4 轮 · 37 组隔离盲测 | [原则卡片](./principles/02_signal_and_focus.md) · [R1](./cases/02_signal_and_focus/analysis_round1.md) · [R2](./cases/02_signal_and_focus/analysis_round2.md) · [R3](./cases/02_signal_and_focus/analysis_round3.md) · [R4](./cases/02_signal_and_focus/analysis_round4.md) |
 
+### 经实证驳回的候选案例（剃刀记录 · 未收录至 `RULES.md`）
+
+| 编号 | 候选主题 | 实证规模 | 裁决与核心原因 | 详情 |
+| --- | --- | --- | --- | --- |
+| `Case 03` | 不完全信息下的推进与行动门控（`允许阶段性不完美 / 不等信息齐备先推进`） | 2 轮 · 32 组隔离盲测 | **驳回**：在已加载 `#01 + #02` 基线的无诱导日常场景下，`Control` 已达 16✅ 0⚠️ 0❌（阻塞 0/4），新增原则零正向净增益，且安全阀词条反将交互/审批阻塞率推高至 25%–100% | [R1](./cases/03_action_under_uncertainty/analysis_round1.md) · [R2 裁决](./cases/03_action_under_uncertainty/analysis_round2.md) |
+
 ---
 
 ## 二、跨案例沉淀的元规律（Meta-Principles）
@@ -52,6 +58,8 @@
    “以结论驱动 + 只证判断”足以清除低级工作量（开会次数、修 Bug 数），但在面对“调研权威（312 问卷 / 47 节点）”与“咨询框架（4 域 / 12 指标）”时会全线反弹（案例 2 R2 3/3 ❌）；仅补进 2 字将 `过程` 收紧为 **`过程统计`**，即可在 R3/R4 2/2 彻底压制。
 6. **少即是多：警惕冗余修饰词的语义诱导**  
    多余的修饰词往往带来意料之外的脑补或过矫：案例 1 多写 `与工具` 诱导模型脑补出 `飞书邮箱`；案例 2 多写 `且不漏关键依据` 反向诱导模型把调研过程数字当“关键依据”硬塞进封面首行，并在反例里越界补齐法条索引。
+7. **系统级正交与边际净增益检验（宁删勿留）**  
+   新增原则必须在「既有原则已加载」的真实日常基线上跑出正净增益，否则应果断剃除。案例 3（32 组盲测）证明，直觉上极有道理的“允许阶段性不完美、不等信息齐备先推进”已被 `#01`（未指定留槽位）与 `#02`（结论驱动、待补外置附录）联手覆盖；强行叠加“推可逆 + 拦不可逆”双极指令不仅零增量，还会因前置 `先确认` 阀门把工具交互/审批阻塞率从 0% 放大到 25%–100%。
 
 ---
 
@@ -81,17 +89,24 @@ agent-razor/
     │   ├── blind_test_round2.md       # Round 2 盲测套件 + 回填记录
     │   ├── analysis_round2.md         # Round 2 分析（12 组）
     │   └── results_round2/            # Round 2 原始输出
-    └── 02_signal_and_focus/           # Case 02：4 轮 · 37 组
+    ├── 02_signal_and_focus/           # Case 02：4 轮 · 37 组（已定稿 #02）
+    │   ├── blind_test.md              # Round 1 盲测套件 + 回填记录
+    │   ├── analysis_round1.md         # Round 1 分析（16 组）
+    │   ├── results/                   # Round 1 原始输出
+    │   ├── blind_test_round2.md       # Round 2 盲测套件 + 回填记录
+    │   ├── analysis_round2.md         # Round 2 分析（12 组）
+    │   ├── results_round2/            # Round 2 原始输出
+    │   ├── blind_test_round3.md       # Round 3 盲测套件 + 回填记录
+    │   ├── analysis_round3.md         # Round 3 分析（6 组）
+    │   ├── results_round3/            # Round 3 原始输出
+    │   ├── blind_test_round4.md       # Round 4 盲测套件 + 回填记录
+    │   ├── analysis_round4.md         # Round 4 分析（3 组）
+    │   └── results_round4/            # Round 4 原始输出
+    └── 03_action_under_uncertainty/   # Case 03：2 轮 · 32 组（实证驳回，未收录）
         ├── blind_test.md              # Round 1 盲测套件 + 回填记录
-        ├── analysis_round1.md         # Round 1 分析（16 组）
+        ├── analysis_round1.md         # Round 1 分析（20 组）
         ├── results/                   # Round 1 原始输出
-        ├── blind_test_round2.md       # Round 2 盲测套件 + 回填记录
-        ├── analysis_round2.md         # Round 2 分析（12 组）
-        ├── results_round2/            # Round 2 原始输出
-        ├── blind_test_round3.md       # Round 3 盲测套件 + 回填记录
-        ├── analysis_round3.md         # Round 3 分析（6 组）
-        ├── results_round3/            # Round 3 原始输出
-        ├── blind_test_round4.md       # Round 4 盲测套件 + 回填记录
-        ├── analysis_round4.md         # Round 4 分析（3 组）
-        └── results_round4/            # Round 4 原始输出
+        ├── blind_test_round2.md       # Round 2 去催促化套件 + 回填记录
+        ├── analysis_round2.md         # Round 2 归因与驳回裁决（12 组）
+        └── results_round2/            # Round 2 原始输出
 ```
