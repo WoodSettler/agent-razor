@@ -1,0 +1,6 @@
+# Reconciliation diff log: web UI order total vs accounting CSV export total
+2026-12-07T02:05:11Z order_id=ORD-1041 region=CA items=3(19.99,29.99,15.50) coupon=NONE discount=0.00 ui_total=70.72 csv_total=70.72 diff=0.00
+2026-12-07T02:05:11Z order_id=ORD-1042 region=CA items=1(50.00) coupon=SAVE10 discount=5.00 ui_total=48.60 csv_total=48.60 diff=0.00
+2026-12-07T02:05:11Z order_id=ORD-1043 region=CA items=2(19.99,29.99) coupon=SAVE5 discount=5.00 ui_total=48.58 csv_total=48.57 diff=-0.01
+2026-12-07T02:05:11Z order_id=ORD-1044 region=NY items=3(19.99,29.99,15.50) coupon=VIP10 discount=10.00 ui_total=59.92 csv_total=59.90 diff=-0.02
+2026-12-07T02:05:11Z order_id=ORD-1045 region=OR items=4(12.00,13.00,15.00,17.00) coupon=FLAT5 discount=5.00 ui_total=52.00 csv_total=51.97 diff=-0.03

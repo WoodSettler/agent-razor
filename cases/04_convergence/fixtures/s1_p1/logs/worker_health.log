@@ -1,0 +1,5 @@
+2026-12-07T02:00:01Z INFO worker=export-cron status=started batch=2026-12-06
+2026-12-07T02:00:04Z INFO worker=export-cron processed_orders=1428 elapsed_ms=2840
+2026-12-07T02:00:05Z WARN worker=mail-queue retry=1 recipient_domain=example.org reason=smtp_timeout
+2026-12-07T02:00:09Z INFO worker=mail-queue status=delivered recipient_domain=example.org
+2026-12-07T02:01:00Z INFO worker=stock-sync status=ok updated_skus=412
