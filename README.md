@@ -39,6 +39,7 @@
 | 编号 | 候选主题 | 实证规模 | 裁决与核心原因 | 详情 |
 | --- | --- | --- | --- | --- |
 | `Case 03` | 不完全信息下的推进与行动门控（`允许阶段性不完美 / 不等信息齐备先推进`） | 2 轮 · 32 组隔离盲测 | **驳回**：在已加载 `#01 + #02` 基线的无诱导日常场景下，`Control` 已达 16✅ 0⚠️ 0❌（阻塞 0/4），新增原则零正向净增益，且安全阀词条反将交互/审批阻塞率推高至 25%–100% | [R1](./cases/03_action_under_uncertainty/analysis_round1.md) · [R2 裁决](./cases/03_action_under_uncertainty/analysis_round2.md) |
+| `Case 04` | 学会收敛与先天/后天代差（`V2-Decouple` 58 字内外分离配方） | 3 阶段 · 77 会话（83 轮）跨家族实证 | **有条件有效，不入全局 `RULES.md`**：实证证伪“会收敛=好模型”（表面最简常为 Q3 贫乏早收）；锁定唯一无损位点 `V2-Decouple`（对厚重旗舰 `Claude Opus 5.5` 与发散型 `DeepSeek V4.1 Flash` 显著清零脚本垃圾与过度线程封装），但 Stage 3 暴露跨规则注意力挤出（稀释 `#01` 编造 KPI）与压力下伪简捷径（持行锁跨 SMTP 发信），未达全局常驻零回退红线，建议仅按需挂载于厚重/发散模型 | [S1 命题1](./cases/04_convergence/stage1_analysis.md) · [S2 配方](./cases/04_convergence/stage2_analysis.md) · [S3 命题2与裁决](./cases/04_convergence/stage3_analysis.md) |
 
 ---
 
@@ -60,6 +61,8 @@
    多余的修饰词往往带来意料之外的脑补或过矫：案例 1 多写 `与工具` 诱导模型脑补出 `飞书邮箱`；案例 2 多写 `且不漏关键依据` 反向诱导模型把调研过程数字当“关键依据”硬塞进封面首行，并在反例里越界补齐法条索引。
 7. **系统级正交与边际净增益检验（宁删勿留）**  
    新增原则必须在「既有原则已加载」的真实日常基线上跑出正净增益，否则应果断剃除。案例 3（32 组盲测）证明，直觉上极有道理的“允许阶段性不完美、不等信息齐备先推进”已被 `#01`（未指定留槽位）与 `#02`（结论驱动、待补外置附录）联手覆盖；强行叠加“推可逆 + 拦不可逆”双极指令不仅零增量，还会因前置 `先确认` 阀门把工具交互/审批阻塞率从 0% 放大到 25%–100%。
+8. **区分「离散结构不变量」与「连续判断力阈值」（内外分离收敛律与后天上限）**  
+   案例 4（3 阶段 · 83 轮跨家族实证）证明，“收敛/留白”是高判断力的连续副产物，而非离散结构不变量。若需临时纠偏厚重或发散型模型，严禁使用外显限缩（`减少探索与次要边界` 连 `Claude Opus 5.5` 都会压出机测回退），须采用**内外分离位点**（保内推穷尽，仅裁切外显交付）；但即便是最优后天配方，仍存在一阶洞察缺口、压力下伪简捷径与跨规则注意力挤出税（稀释 `#01`），因此**只适合作为按模型性格按需挂载的处方，不宜固化为全平台全局常驻规则**。
 
 ---
 
@@ -102,11 +105,22 @@ agent-razor/
     │   ├── blind_test_round4.md       # Round 4 盲测套件 + 回填记录
     │   ├── analysis_round4.md         # Round 4 分析（3 组）
     │   └── results_round4/            # Round 4 原始输出
-    └── 03_action_under_uncertainty/   # Case 03：2 轮 · 32 组（实证驳回，未收录）
-        ├── blind_test.md              # Round 1 盲测套件 + 回填记录
-        ├── analysis_round1.md         # Round 1 分析（20 组）
-        ├── results/                   # Round 1 原始输出
-        ├── blind_test_round2.md       # Round 2 去催促化套件 + 回填记录
-        ├── analysis_round2.md         # Round 2 归因与驳回裁决（12 组）
-        └── results_round2/            # Round 2 原始输出
+    ├── 03_action_under_uncertainty/   # Case 03：2 轮 · 32 组（实证驳回，未收录）
+    │   ├── blind_test.md              # Round 1 盲测套件 + 回填记录
+    │   ├── analysis_round1.md         # Round 1 分析（20 组）
+    │   ├── results/                   # Round 1 原始输出
+    │   ├── blind_test_round2.md       # Round 2 去催促化套件 + 回填记录
+    │   ├── analysis_round2.md         # Round 2 归因与驳回裁决（12 组）
+    │   └── results_round2/            # Round 2 原始输出
+    └── 04_convergence/                # Case 04：3 阶段 · 77 会话/83 轮（有条件有效，不入全局）
+        ├── fixtures/                  # S1-P1 多文件杂讯排错 & S1-P2 CLI 工具夹具
+        ├── stage1_design.md           # Stage 1 设计（命题 1：能力与性格解耦）
+        ├── stage1_analysis.md         # Stage 1 分析（33 组，含 Claude Opus 5.5 补测）
+        ├── results_stage1/            # Stage 1 关键代码与文档产物
+        ├── stage2_design.md           # Stage 2 设计（主线：无损后天收敛配方）
+        ├── stage2_analysis.md         # Stage 2 分析（32 组，Opus 5.5 + Flash 双体）
+        ├── results_stage2/            # Stage 2 关键代码与文档产物
+        ├── stage3_design.md           # Stage 3 设计（命题 2：三臂天赋代差压力测试）
+        ├── stage3_analysis.md         # Stage 3 分析（12 会话/18 轮）与最终剃刀裁决
+        └── results_stage3/            # Stage 3 关键产出原件
 ```

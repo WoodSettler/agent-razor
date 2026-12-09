@@ -41,6 +41,7 @@ Core methodology: **Real agent failure case → Ultra-short candidate rules → 
 | Case | Candidate Theme | Empirical Basis | Verdict & Rationale | Details (CN) |
 | --- | --- | --- | --- | --- |
 | `Case 03` | Action Under Incomplete Information ("allow staging imperfection / act before 100% clarity") | 2 rounds · 32 isolated blind tests | **Rejected**: On top of `#01 + #02`, `Control` already scored 16✅ 0⚠️ 0❌ (0/4 pauses) on natural, non-leading everyday tasks. Adding the rule yielded zero net gain while its safety-valve phrasing increased confirmation/approval stalls to 25%–100%. | [R1](./cases/03_action_under_uncertainty/analysis_round1.md) · [R2 Verdict](./cases/03_action_under_uncertainty/analysis_round2.md) |
+| `Case 04` | Learning to Converge & Innate vs. Acquired Gap (`V2-Decouple`, 58 CN chars) | 3 stages · 77 sessions (83 turns) across Claude & DeepSeek | **Conditionally useful, excluded from global `RULES.md`**: Disproved "converging = good model" (shortest 45-line output failed automated timeout tests). Identified the only non-suppressing locus (`V2-Decouple`: protect full internal reasoning, restrain external delivery), cutting script litter and over-engineered threading on both `Claude Opus 5.5` and `DeepSeek V4.1 Flash`. However, Stage 3 exposed cross-rule attention dilution (violating `#01` placeholders) and pressure-induced shortcut bugs (holding a DB lock across SMTP), so it belongs as an opt-in recipe for verbose/heavy models rather than a permanent global rule. | [S1](./cases/04_convergence/stage1_analysis.md) · [S2](./cases/04_convergence/stage2_analysis.md) · [S3 Verdict](./cases/04_convergence/stage3_analysis.md) |
 
 ---
 
@@ -62,6 +63,8 @@ Derived from controlled blind-test ablations rather than prior assumptions:
    Redundant modifiers invite hallucination or over-correction (e.g., adding "and tools" in Case 01 primed the model to invent `Feishu Mail`; adding "without omitting key evidence" in Case 02 pushed survey counts onto slide 1 and fabricated legal articles on a counterexample).
 7. **System-level orthogonality & marginal net-gain test (cut when redundant)**  
    A candidate rule must deliver positive net gain *on top of already-active principles*; otherwise cut it. Case 03 (32 runs) proved that an intuitively compelling rule ("allow imperfect staging / act before full information") was already covered orthogonally by `#01` (leave placeholders instead of inventing defaults) + `#02` (lead with conclusions and move TODOs to an appendix). Stacking a dual-pole rule ("push reversible + confirm irreversible") added zero quality gain while amplifying tool confirmation/approval stalls from 0% to 25%–100%.
+8. **Separate binary structural invariants from continuous judgment thresholds (the ceiling of acquired convergence)**  
+   Case 04 (3 stages · 83 turns across Claude & DeepSeek) showed that restraint/whitespace is a continuous byproduct of judgment, not a binary structural contract. When correcting heavy or defensive-exhaustive models, never clamp exploration or edge cases (even `Claude Opus 5.5` suffered automated test regressions under `V1-Clamp`); use **think-vs-deliver decoupling** (`V2-Decouple`) instead. Yet even the best acquired formula still lags innate convergence in four ways—first-order insight, pressure-induced shortcut anti-patterns, cross-rule attention dilution against `#01`, and silent pruning—making it an opt-in prescription for verbose models rather than a universal global rule.
 
 ---
 
@@ -83,8 +86,9 @@ agent-razor/
 ├── principles/                        # Verified principle cards & 3-second checks (CN)
 │   ├── 01_skeleton_and_config.md
 │   └── 02_signal_and_focus.md
-└── cases/                             # Blind-test suites, raw outputs & analyses (97 runs)
+└── cases/                             # Blind-test suites, raw outputs & analyses (174 sessions / 180 turns)
     ├── 01_skeleton_and_config/        # Case 01: 2 rounds · 28 runs (verified -> #01)
     ├── 02_signal_and_focus/           # Case 02: 4 rounds · 37 runs (verified -> #02)
-    └── 03_action_under_uncertainty/   # Case 03: 2 rounds · 32 runs (rejected by evidence)
+    ├── 03_action_under_uncertainty/   # Case 03: 2 rounds · 32 runs (rejected by evidence)
+    └── 04_convergence/                # Case 04: 3 stages · 77 sessions / 83 turns (opt-in recipe, excluded from global rules)
 ```
